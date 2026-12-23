@@ -20,6 +20,8 @@ public abstract class BasePage {
 
     public void open() {
         driver.get(ConfigReader.get("base.url"));
+        wait.until(d -> ((org.openqa.selenium.JavascriptExecutor) d)
+                .executeScript("return document.readyState").equals("complete"));
     }
 
     public String getTitle() {

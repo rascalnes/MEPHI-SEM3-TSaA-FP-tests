@@ -24,11 +24,25 @@ public class WebDriverFactory {
                 driver = new FirefoxDriver(options);
             }
             default -> {
-                WebDriverManager.chromedriver().setup();
+                WebDriverManager.chromedriver()
+                        .browserVersionDetectionCommand("chromium --version")
+                        .setup();
+
                 ChromeOptions options = new ChromeOptions();
-                if (headless) options.addArguments("--headless=new");
-                options.addArguments("--window-size=1920,1080");
-                options.addArguments("--disable-notifications");
+                options.setBinary("/usr/bin/chromium");
+                if (headless) {
+                    options.addArguments("--headless=new");
+                }
+                options.addArguments(
+                        "--window-size=1920,1080",
+                        "--disable-notifications",
+                        "--no-sandbox",
+                        "--disable-dev-shm-usage",
+                        "--disable-gpu",
+                        "--remote-allow-origins=*"
+                );
+                options.setPageLoadStrategy(org.openqa.selenium.PageLoadStrategy.EAGER);
+
                 driver = new ChromeDriver(options);
             }
         }
@@ -37,5 +51,40 @@ public class WebDriverFactory {
                 .implicitlyWait(Duration.ofSeconds(ConfigReader.getInt("web.timeout.seconds")));
         driver.manage().window().maximize();
         return driver;
+
+//        ChromeOptions options = new ChromeOptions();
+//        options.setBinary("/usr/bin/chromium");
+//        options.addArguments("--window-size=1920,1080");
+//        options.addArguments("--disable-notifications");
+//        options.addArguments("--no-sandbox");
+//        options.addArguments("--disable-dev-shm-usage");
+//
+//        File driverExecutable = findChromeDriver();
+//        if (driverExecutable == null) {
+//            throw new IllegalStateException(
+//                    "chromedriver not found in /usr/bin/chromedriver or /usr/local/bin/chromedriver");
+//        }
+//
+//        ChromeDriverService service = new ChromeDriverService.Builder()
+//                .usingDriverExecutable(driverExecutable)
+//                .build();
+//
+//        WebDriver driver = new ChromeDriver(service, options);
+//        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(15));
+//        return driver;
     }
+
+//    private static File findChromeDriver() {
+//        String[] candidates = {
+//                "/usr/bin/chromedriver",
+//                "/usr/local/bin/chromedriver"
+//        };
+//        for (String path : candidates) {
+//            File file = new File(path);
+//            if (file.exists() && file.isFile() && file.canExecute()) {
+//                return file;
+//            }
+//        }
+//        return null;
+//    }
 }

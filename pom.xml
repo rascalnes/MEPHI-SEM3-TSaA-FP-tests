@@ -44,6 +44,11 @@
             <version>${testng.version}</version>
             <scope>test</scope>
         </dependency>
+<!--        <dependency>-->
+<!--            <groupId>org.seleniumhq.selenium</groupId>-->
+<!--            <artifactId>selenium-devtools-v139</artifactId>-->
+<!--            <version>4.25.0</version>-->
+<!--        </dependency>-->
     </dependencies>
 
     <build>
