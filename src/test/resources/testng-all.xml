@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="All Suite">
+    <test name="Web Tests">
+        <classes>
+            <class name="ru.nes.tests.web.InterfaxWebTests"/>
+        </classes>
+    </test>
+    <test name="Mobile Tests">
+        <classes>
+            <class name="ru.nes.tests.mobile.WikipediaMobileTests"/>
+        </classes>
+    </test>
+</suite>
