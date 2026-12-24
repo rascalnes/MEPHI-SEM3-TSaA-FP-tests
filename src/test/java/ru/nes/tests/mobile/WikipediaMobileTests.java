@@ -19,6 +19,7 @@ public class WikipediaMobileTests {
     public void setUp() {
         driver = AppiumDriverFactory.createDriver();
         mainScreen = new MainScreen(driver);
+        mainScreen.goToHome();
     }
 
     @Test(priority = 1)

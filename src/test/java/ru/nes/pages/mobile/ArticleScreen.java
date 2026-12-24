@@ -4,6 +4,8 @@ import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
+import java.util.Map;
+
 public class ArticleScreen extends BaseScreen {
 
     private static final By TITLE_BY_ID =
@@ -13,7 +15,7 @@ public class ArticleScreen extends BaseScreen {
     private static final By GOT_IT_BUTTON =
             By.xpath("//android.widget.Button[@text='Got it']");
     private static final By ETYMOLOGY_HEADER =
-            By.xpath("//android.widget.TextView[@text='Etymology']");
+            By.xpath("//android.widget.TextView[@resource-id='Etymology']");
 
     public ArticleScreen(AndroidDriver driver) {
         super(driver);
@@ -38,48 +40,57 @@ public class ArticleScreen extends BaseScreen {
         return !getArticleTitle().isEmpty();
     }
 
-    /** Закрывает подсказку "Customize your toolbar", если она показана. */
     public ArticleScreen dismissToolbarHintIfPresent() {
         if (!driver.findElements(GOT_IT_BUTTON).isEmpty()) {
             try {
                 driver.findElement(GOT_IT_BUTTON).click();
+                Thread.sleep(500);
             } catch (Exception ignored) {
             }
         }
         return this;
     }
 
-    /** Прокручивает статью вниз, пока не появится заголовок раздела "Etymology". */
+    /** Прокручивает статью вниз, пока не появится раздел Etymology. */
     public boolean scrollToEtymology() {
         dismissToolbarHintIfPresent();
 
-        for (int i = 0; i < 10; i++) {
-            if (!driver.findElements(ETYMOLOGY_HEADER).isEmpty()) {
-                WebElement header = driver.findElement(ETYMOLOGY_HEADER);
-                if (header.isDisplayed()) {
-                    return true;
-                }
+        for (int i = 0; i < 15; i++) {
+            if (isEtymologyVisible()) {
+                return true;
             }
-            // Свайп вверх
-            driver.executeScript("mobile: scrollGesture", java.util.Map.of(
-                    "left", 100,
-                    "top", 600,
-                    "width", 880,
-                    "height", 1400,
-                    "direction", "down",
-                    "percent", 0.75
-            ));
-//            driver.executeScript("mobile: scrollGesture", java.util.Map.of(
-//                    "left", 100, "top", 600, "width", 880, "height", 1400,
-//                    "direction", "down", "percent", 1.0
-//            ));
+            try {
+                driver.executeScript("mobile: scrollGesture", Map.of(
+                        "left", 100,
+                        "top", 600,
+                        "width", 880,
+                        "height", 1400,
+                        "direction", "down",
+                        "percent", 0.75
+                ));
+            } catch (Exception ignored) {
+                // жест мог не сработать — еще попытка
+            }
+            try { Thread.sleep(400); } catch (InterruptedException ignored) {}
         }
-        return !driver.findElements(ETYMOLOGY_HEADER).isEmpty()
-                && driver.findElement(ETYMOLOGY_HEADER).isDisplayed();
+        return isEtymologyVisible();
+    }
+
+    private boolean isEtymologyVisible() {
+        if (driver.findElements(ETYMOLOGY_HEADER).isEmpty()) return false;
+        WebElement header = driver.findElement(ETYMOLOGY_HEADER);
+        // проверка bounds: элемент в пределах экрана
+        try {
+            org.openqa.selenium.Rectangle r = header.getRect();
+            org.openqa.selenium.Dimension size = driver.manage().window().getSize();
+            return r.getY() >= 0 && r.getY() < size.getHeight()
+                    && r.getWidth() > 0 && r.getHeight() > 0;
+        } catch (Exception e) {
+            return header.isDisplayed();
+        }
     }
 
     public boolean isEtymologySectionDisplayed() {
-        return !driver.findElements(ETYMOLOGY_HEADER).isEmpty()
-                && driver.findElement(ETYMOLOGY_HEADER).isDisplayed();
+        return isEtymologyVisible();
     }
 }
