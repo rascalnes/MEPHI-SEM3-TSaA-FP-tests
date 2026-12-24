@@ -18,6 +18,7 @@ public class AppiumDriverFactory {
         options.setAppActivity(ConfigReader.get("app.activity"));
         options.setAutomationName("UiAutomator2");
         options.setNoReset(true);
+        options.setNewCommandTimeout(Duration.ofSeconds(120));
 
         AndroidDriver driver = null;
         try {
@@ -26,8 +27,8 @@ public class AppiumDriverFactory {
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
         }
-        driver.manage().timeouts()
-                .implicitlyWait(Duration.ofSeconds(ConfigReader.getInt("mobile.timeout.seconds")));
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
+
         return driver;
     }
 }

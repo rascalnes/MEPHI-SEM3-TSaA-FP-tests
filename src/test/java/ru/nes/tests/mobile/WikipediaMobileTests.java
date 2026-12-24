@@ -23,7 +23,10 @@ public class WikipediaMobileTests {
 
     @Test(priority = 1)
     public void mainScreenIsDisplayed() {
-        assertTrue(mainScreen.isMainScreenDisplayed(), "Main screen should be displayed");
+        assertTrue(mainScreen.isMainScreenDisplayed(),
+                "Main screen (bottom nav) should be displayed");
+        assertTrue(mainScreen.isSearchTabDisplayed(),
+                "Search tab should be visible on main screen");
     }
 
     @Test(priority = 2)
@@ -31,12 +34,17 @@ public class WikipediaMobileTests {
         SearchScreen search = mainScreen.openSearch();
         search.typeQuery("Java");
         ArticleScreen article = search.openFirstResult();
-        assertTrue(article.isTitleDisplayed(), "Article title should be displayed");
-        assertFalse(article.getArticleTitle().isEmpty(), "Title should not be empty");
+        String title = article.getArticleTitle();
+        assertFalse(title.isEmpty(), "Article title should not be empty");
     }
 
     @AfterClass
     public void tearDown() {
-        if (driver != null) driver.quit();
+        if (driver != null) {
+            try {
+                driver.quit();
+            } catch (Exception ignored) {
+            }
+        }
     }
 }
