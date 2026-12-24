@@ -38,6 +38,25 @@ public class WikipediaMobileTests {
         assertFalse(title.isEmpty(), "Article title should not be empty");
     }
 
+    @Test(priority = 3)
+    public void scrollArticleToEtymologyAndVerify() {
+        // Возврат на главную и повторный поиск
+        driver.activateApp("org.wikipedia");
+        mainScreen = new MainScreen(driver);
+        if (!mainScreen.isMainScreenDisplayed()) {
+            // если приложение открыто на статье — перейти на Home
+            driver.findElement(org.openqa.selenium.By.xpath(
+                    "//android.widget.TextView[@text='Home']/..")).click();
+        }
+        SearchScreen search = mainScreen.openSearch();
+        search.typeQuery("Java");
+        ArticleScreen article = search.openFirstResult();
+
+        article.dismissToolbarHintIfPresent();
+        boolean found = article.scrollToEtymology();
+        assertTrue(found, "Section 'Etymology' should be visible after scrolling");
+    }
+
     @AfterClass
     public void tearDown() {
         if (driver != null) {
