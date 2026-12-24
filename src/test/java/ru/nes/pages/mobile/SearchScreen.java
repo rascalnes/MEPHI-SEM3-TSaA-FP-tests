@@ -3,56 +3,59 @@ package ru.nes.pages.mobile;
 import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class SearchScreen extends BaseScreen {
 
-    // Поле ввода поиска: EditText с id search_src_text
-    // либо Compose-поле. Оба варианта.
-    private static final By SEARCH_INPUT_ID =
-            By.id("org.wikipedia:id/search_src_text");
-    private static final By SEARCH_INPUT_CLASS =
-            By.className("android.widget.EditText");
+    private static final By SEARCH_CARD = By.id("org.wikipedia:id/search_card");
+    private static final By SEARCH_INPUT = By.id("org.wikipedia:id/search_src_text");
+
+    // Первый кликабельный элемент результата внутри ComposeView
+    private static final By FIRST_RESULT =
+            By.xpath("(//androidx.compose.ui.platform.ComposeView//android.view.View[@clickable='true'])[1]");
 
     public SearchScreen(AndroidDriver driver) {
         super(driver);
     }
 
+    private void ensureSearchInputOpened() {
+        if (!driver.findElements(SEARCH_INPUT).isEmpty()) {
+            return;
+        }
+        WebElement card = wait.until(
+                ExpectedConditions.elementToBeClickable(SEARCH_CARD));
+        card.click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(SEARCH_INPUT));
+    }
+
     public SearchScreen typeQuery(String query) {
-        WebElement input = wait.until(d -> {
-            WebElement byId = null;
-            try {
-                byId = d.findElement(SEARCH_INPUT_ID);
-            } catch (Exception ignored) {
-            }
-            if (byId != null && byId.isDisplayed()) return byId;
-            return d.findElement(SEARCH_INPUT_CLASS);
-        });
+        ensureSearchInputOpened();
+        WebElement input = wait.until(
+                ExpectedConditions.elementToBeClickable(SEARCH_INPUT));
         input.click();
         input.clear();
         input.sendKeys(query);
+        try {
+            driver.pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
+                    io.appium.java_client.android.nativekey.AndroidKey.ENTER));
+        } catch (Exception ignored) {
+        }
         return this;
     }
 
     public ArticleScreen openFirstResult() {
-        // Первый результат поиска: в старых версиях page_list_item_title,
-        // в новых — Compose-строка.
-        By firstResult = By.xpath(
-                "(//android.widget.TextView[@resource-id='org.wikipedia:id/page_list_item_title'])[1]");
-        By composeFallback = By.xpath(
-                "(//androidx.recyclerview.widget.RecyclerView//android.widget.TextView)[1]");
+        try {
+            driver.hideKeyboard();
+        } catch (Exception ignored) {
+        }
 
-        WebElement result = wait.until(d -> {
-            if (!d.findElements(firstResult).isEmpty()) {
-                return d.findElement(firstResult);
-            }
-            return d.findElement(composeFallback);
-        });
+        WebElement result = wait.until(
+                ExpectedConditions.elementToBeClickable(FIRST_RESULT));
         result.click();
         return new ArticleScreen(driver);
     }
 
     public boolean hasResults() {
-        return !driver.findElements(
-                By.xpath("//androidx.recyclerview.widget.RecyclerView//android.widget.TextView")).isEmpty();
+        return !driver.findElements(FIRST_RESULT).isEmpty();
     }
 }
