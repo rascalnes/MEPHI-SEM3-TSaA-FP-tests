@@ -24,6 +24,7 @@ public class WikipediaMobileTests {
 
     @Test(priority = 1)
     public void mainScreenIsDisplayed() {
+        mainScreen.goToHome();
         assertTrue(mainScreen.isMainScreenDisplayed(),
                 "Main screen (bottom nav) should be displayed");
         assertTrue(mainScreen.isSearchTabDisplayed(),
@@ -32,6 +33,7 @@ public class WikipediaMobileTests {
 
     @Test(priority = 2)
     public void searchArticleAndOpen() {
+        mainScreen.goToHome();
         SearchScreen search = mainScreen.openSearch();
         search.typeQuery("Java");
         ArticleScreen article = search.openFirstResult();
@@ -41,14 +43,7 @@ public class WikipediaMobileTests {
 
     @Test(priority = 3)
     public void scrollArticleToEtymologyAndVerify() {
-        // Возврат на главную и повторный поиск
-        driver.activateApp("org.wikipedia");
-        mainScreen = new MainScreen(driver);
-        if (!mainScreen.isMainScreenDisplayed()) {
-            // если приложение открыто на статье — перейти на Home
-            driver.findElement(org.openqa.selenium.By.xpath(
-                    "//android.widget.TextView[@text='Home']/..")).click();
-        }
+        mainScreen.goToHome();
         SearchScreen search = mainScreen.openSearch();
         search.typeQuery("Java");
         ArticleScreen article = search.openFirstResult();
@@ -63,8 +58,7 @@ public class WikipediaMobileTests {
         if (driver != null) {
             try {
                 driver.quit();
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
     }
 }

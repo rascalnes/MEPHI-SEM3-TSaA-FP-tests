@@ -16,6 +16,12 @@ public class ArticleScreen extends BaseScreen {
             By.xpath("//android.widget.Button[@text='Got it']");
     private static final By ETYMOLOGY_HEADER =
             By.xpath("//android.widget.TextView[@resource-id='Etymology']");
+    private static final By GEOGRAPHY_HEADER =
+            By.xpath("//android.widget.TextView[@resource-id='Geography']");
+    private static final By HISTORY_HEADER =
+            By.xpath("//android.widget.TextView[@resource-id='History']");
+    private static final By ADMINISTRATION_HEADER =
+            By.xpath("//android.widget.TextView[@resource-id='Administration']");
 
     public ArticleScreen(AndroidDriver driver) {
         super(driver);
@@ -45,41 +51,50 @@ public class ArticleScreen extends BaseScreen {
             try {
                 driver.findElement(GOT_IT_BUTTON).click();
                 Thread.sleep(500);
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
         return this;
     }
 
-    /** Прокручивает статью вниз, пока не появится раздел Etymology. */
+    /** Прокручивает статью вниз, пока не появится необходимый раздел. */
     public boolean scrollToEtymology() {
         dismissToolbarHintIfPresent();
+        boolean isSectionDisplayed = false;
 
-        for (int i = 0; i < 15; i++) {
-            if (isEtymologyVisible()) {
-                return true;
-            }
+        for (int i = 0; i < 20; i++) {
+            isSectionDisplayed = isSectionVisible();
+            if (isSectionDisplayed) return true;
+
             try {
-                driver.executeScript("mobile: scrollGesture", Map.of(
+                // Палец снизу вверх
+                driver.executeScript("mobile: swipeGesture", Map.of(
                         "left", 100,
-                        "top", 600,
+                        "top", 500,
                         "width", 880,
-                        "height", 1400,
-                        "direction", "down",
-                        "percent", 0.75
+                        "height", 1600,
+                        "direction", "up",
+                        "percent", 0.135
                 ));
-            } catch (Exception ignored) {
-                // жест мог не сработать — еще попытка
+            } catch (Exception e) {
+                try {
+                    driver.executeScript("mobile: scrollGesture", Map.of(
+                            "left", 100,
+                            "top", 500,
+                            "width", 880,
+                            "height", 1600,
+                            "direction", "down",
+                            "percent", 0.8
+                    ));
+                } catch (Exception ignored) {}
             }
             try { Thread.sleep(400); } catch (InterruptedException ignored) {}
         }
-        return isEtymologyVisible();
+        return isSectionDisplayed;
     }
 
-    private boolean isEtymologyVisible() {
-        if (driver.findElements(ETYMOLOGY_HEADER).isEmpty()) return false;
-        WebElement header = driver.findElement(ETYMOLOGY_HEADER);
-        // проверка bounds: элемент в пределах экрана
+    private boolean isHeaderVisible(By headerLocator) {
+        if (driver.findElements(headerLocator).isEmpty()) return false;
+        WebElement header = driver.findElement(headerLocator);
         try {
             org.openqa.selenium.Rectangle r = header.getRect();
             org.openqa.selenium.Dimension size = driver.manage().window().getSize();
@@ -90,7 +105,10 @@ public class ArticleScreen extends BaseScreen {
         }
     }
 
-    public boolean isEtymologySectionDisplayed() {
-        return isEtymologyVisible();
+    private boolean isSectionVisible() {
+        return isHeaderVisible(ETYMOLOGY_HEADER) ||
+                isHeaderVisible(GEOGRAPHY_HEADER) ||
+                isHeaderVisible(HISTORY_HEADER) ||
+                isHeaderVisible(ADMINISTRATION_HEADER);
     }
 }

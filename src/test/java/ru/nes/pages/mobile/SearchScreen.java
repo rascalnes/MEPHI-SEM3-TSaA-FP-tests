@@ -33,13 +33,21 @@ public class SearchScreen extends BaseScreen {
         WebElement input = wait.until(
                 ExpectedConditions.elementToBeClickable(SEARCH_INPUT));
         input.click();
+        // очистка через "Clear query", если он виден
+        By clearBtn = By.id("org.wikipedia:id/search_close_btn");
+        if (!driver.findElements(clearBtn).isEmpty()) {
+            try { driver.findElement(clearBtn).click(); } catch (Exception ignored) {}
+        }
         input.clear();
         input.sendKeys(query);
-        try {
-            driver.pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
-                    io.appium.java_client.android.nativekey.AndroidKey.ENTER));
-        } catch (Exception ignored) {
-        }
+
+        // Enter
+//        try {
+//            driver.pressKey(new io.appium.java_client.android.nativekey.KeyEvent(
+//                    io.appium.java_client.android.nativekey.AndroidKey.ENTER));
+//        } catch (Exception ignored) {
+//        }
+
         return this;
     }
 

@@ -27,29 +27,34 @@ public class MainScreen extends BaseScreen {
         return !driver.findElements(SEARCH_TAB).isEmpty();
     }
 
-    /** Возвращает на главную (вкладка Home) из любого экрана. */
+    /**
+     * Возвращает на главную (вкладка Home) из любого экрана.
+     * Клик на системный Back, пока не появится нижняя панель навигации.
+     */
     public MainScreen goToHome() {
-        if (isMainScreenDisplayed()) return this;
-
-        // Если нижняя панель видна — клик Home
-        if (!driver.findElements(HOME_TAB).isEmpty()) {
-            driver.findElement(HOME_TAB).click();
+        for (int i = 0; i < 6; i++) {
+            if (isMainScreenDisplayed()) {
+                return this;
+            }
+            // Пробуем "Navigate up" в тулбаре, если он есть
+            if (!driver.findElements(By.xpath("//*[@content-desc='Navigate up']")).isEmpty()) {
+                driver.findElement(By.xpath("//*[@content-desc='Navigate up']")).click();
+            } else {
+                // иначе системный Back
+                driver.navigate().back();
+            }
+            try { Thread.sleep(500); } catch (InterruptedException ignored) {}
         }
-        // Если открыта статья — клик "Navigate up" в тулбаре
-        else if (!driver.findElements(By.xpath("//*[@content-desc='Navigate up']")).isEmpty()) {
-            driver.findElement(By.xpath("//*[@content-desc='Navigate up']")).click();
-        }
-        // Иначе — системный Back
-        else {
-            driver.navigate().back();
-        }
-
-        // Ожидание панели навигации
+        // Финальная проверка
         wait.until(d -> !d.findElements(MAIN_NAV).isEmpty());
         return this;
     }
 
     public SearchScreen openSearch() {
+        // Если не на главной — вернуться
+        if (!isMainScreenDisplayed()) {
+            goToHome();
+        }
         WebElement tab = wait.until(ExpectedConditions.elementToBeClickable(SEARCH_TAB));
         tab.click();
         return new SearchScreen(driver);
