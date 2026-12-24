@@ -61,18 +61,18 @@ public class ArticleScreen extends BaseScreen {
                 }
             }
             // Свайп вверх
-//            driver.executeScript("mobile: scrollGesture", java.util.Map.of(
-//                    "left", 100,
-//                    "top", 600,
-//                    "width", 880,
-//                    "height", 1400,
-//                    "direction", "down",
-//                    "percent", 0.75
-//            ));
             driver.executeScript("mobile: scrollGesture", java.util.Map.of(
-                    "left", 100, "top", 600, "width", 880, "height", 1400,
-                    "direction", "down", "percent", 1.0
+                    "left", 100,
+                    "top", 600,
+                    "width", 880,
+                    "height", 1400,
+                    "direction", "down",
+                    "percent", 0.75
             ));
+//            driver.executeScript("mobile: scrollGesture", java.util.Map.of(
+//                    "left", 100, "top", 600, "width", 880, "height", 1400,
+//                    "direction", "down", "percent", 1.0
+//            ));
         }
         return !driver.findElements(ETYMOLOGY_HEADER).isEmpty()
                 && driver.findElement(ETYMOLOGY_HEADER).isDisplayed();
