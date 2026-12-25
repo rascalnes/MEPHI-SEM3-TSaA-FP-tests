@@ -57,7 +57,7 @@ public class ArticleScreen extends BaseScreen {
     }
 
     /** Прокручивает статью вниз, пока не появится необходимый раздел. */
-    public boolean scrollToEtymology() {
+    public boolean scrollToSection() {
         dismissToolbarHintIfPresent();
         boolean isSectionDisplayed = false;
 

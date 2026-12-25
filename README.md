@@ -254,11 +254,11 @@ mobile.timeout.seconds=20
 
 ### Мобильные тесты — `ru.nes.tests.mobile.WikipediaMobileTests` (3 теста)
 
-| № | Метод                               | Что проверяет                                                                  |
-|---|-------------------------------------|--------------------------------------------------------------------------------|
-| 1 | `mainScreenIsDisplayed`             | Главный экран и вкладка Search отображаются                                    |
-| 2 | `searchArticleAndOpen`              | Поиск «Java», открытие первой статьи, непустой заголовок                       |
-| 3 | `scrollArticleToEtymologyAndVerify` | Прокрутка статьи до раздела (`Etymology`/`Geography`) и проверка его видимости |
+| № | Метод                             | Что проверяет                                                                                             |
+|---|-----------------------------------|-----------------------------------------------------------------------------------------------------------|
+| 1 | `mainScreenIsDisplayed`           | Главный экран и вкладка Search отображаются                                                               |
+| 2 | `searchArticleAndOpen`            | Поиск «Java», открытие первой статьи, непустой заголовок                                                  |
+| 3 | `scrollArticleToSectionAndVerify` | Прокрутка статьи до раздела (`Etymology`/`Geography`/`History`/`Administration`) и проверка его видимости |
 
 Реализованы Page Object-классы (`BaseScreen`, `MainScreen`, `SearchScreen`, `ArticleScreen`), явные ожидания, обработка Compose-элементов и подсказки «Got it».
 
@@ -276,7 +276,7 @@ target/surefire-reports/
 ```bash
 xdg-open target/surefire-reports/index.html
 ```
-или откройте `index.html` в браузере.
+Или откройте `index.html` в браузере.
 
 Также в консоли выводится сводка:
 ```
@@ -287,8 +287,6 @@ BUILD SUCCESS
 ---
 
 ## Скриншоты результатов
-
-Сохраните скриншоты в каталог `docs/` и при необходимости поправьте пути ниже.
 
 ### Веб-тесты (11/11 passed)
 
@@ -301,6 +299,10 @@ BUILD SUCCESS
 ### Мобильные тесты (3/3 passed)
 
 ![Mobile suite: 3 methods passed](docs/mobile-suite-results.png)
+
+![Mobile suite: 3 methods passed](docs/mobile-suite-times.png)
+
+![Mobile suite: 3 methods passed](docs/mobile-suite-chronological.png)
 
 ### Консольный вывод (веб и мобильные тесты)
 
@@ -333,5 +335,5 @@ BUILD SUCCESS
 2. **Сеть для мобильных тестов.** Тесты Wikipedia требуют доступ к `en.wikipedia.org` с эмулятора. При нестабильной сети возможны падения на загрузке статьи — это внешняя сетевая проблема, а не ошибка тестов.
 3. **Состояние приложения.** В `AppiumDriverFactory` используется `noReset=true`, чтобы не проходить онбординг при каждом запуске. Перед каждым тестом вызывается `MainScreen.goToHome()`, который возвращает приложение на главную.
 4. **Appium и `ANDROID_HOME`.** Если Appium запущен под `root`, переменные `ANDROID_HOME`/`ANDROID_SDK_ROOT` должны быть заданы в сессии root до старта сервера.
-5. **Прокрутка статьи.** В `ArticleScreen.scrollToEtymology()` используется `mobile: swipeGesture` с `direction: "up"` и fallback на `scrollGesture`. Проверка останавливается на первом видимом разделе (`Etymology` или `Geography`), что делает тест устойчивым к вариациям вёрстки.
+5. **Прокрутка статьи.** В `ArticleScreen.scrollToSection()` используется `mobile: swipeGesture` с `direction: "up"` и fallback на `scrollGesture`. Проверка останавливается на первом видимом разделе (`Etymology`, `Geography`, `History` или `Administration`), что делает тест устойчивым к вариациям вёрстки.
 6. **Онбординг и подсказки.** В мобильных тестах предусмотрено закрытие подсказки «Got it» (`Customize your toolbar`), если она появляется.

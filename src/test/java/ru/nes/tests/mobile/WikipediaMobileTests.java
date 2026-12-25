@@ -42,15 +42,15 @@ public class WikipediaMobileTests {
     }
 
     @Test(priority = 3)
-    public void scrollArticleToEtymologyAndVerify() {
+    public void scrollArticleToSectionAndVerify() {
         mainScreen.goToHome();
         SearchScreen search = mainScreen.openSearch();
         search.typeQuery("Java");
         ArticleScreen article = search.openFirstResult();
 
         article.dismissToolbarHintIfPresent();
-        boolean found = article.scrollToEtymology();
-        assertTrue(found, "Section 'Etymology' should be visible after scrolling");
+        boolean found = article.scrollToSection();
+        assertTrue(found, "Section 'Section' should be visible after scrolling");
     }
 
     @AfterClass
